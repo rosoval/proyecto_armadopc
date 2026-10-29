@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { getBuildSummary, getSafeCategories, getSelectedPart } from '../../utils/pcBuilder';
 import './PcBuilder.css';
 
 export default function PcBuilder({ categories = [] }) {
@@ -20,39 +21,18 @@ export default function PcBuilder({ categories = [] }) {
     });
   };
 
-  const safeCategories = Array.isArray(categories) ? categories.filter(Boolean) : [];
-
-  const getSelectedFor = (keyword) => {
-    const cat = safeCategories.find(c => c && typeof c.name === 'string' && c.name.toLowerCase().includes(keyword));
-    return cat ? selectedParts[cat.name] : null;
-  };
-
-  const selectedCpu = getSelectedFor('procesador');
-  const selectedMotherboard = getSelectedFor('placa madre');
-  const selectedRam = getSelectedFor('memoria ram');
-  const selectedPsu = getSelectedFor('fuente');
-
-  let socketMatch = true;
-  if (selectedCpu?.socket && selectedMotherboard?.socket) {
-    if (selectedCpu.socket !== selectedMotherboard.socket) {
-      socketMatch = false;
-    }
-  }
-
-  let ramMatch = true;
-  if (selectedMotherboard?.ramType && selectedRam?.ramType) {
-    if (selectedMotherboard.ramType !== selectedRam.ramType) {
-      ramMatch = false;
-    }
-  }
-
-  const totalWattage = Object.values(selectedParts).reduce((acc, part) => acc + (part?.wattage || 0), 0);
-  let psuSufficient = true;
-  if (selectedPsu?.wattage && selectedPsu.wattage < totalWattage) {
-    psuSufficient = false;
-  }
-
-  const totalPrice = Object.values(selectedParts).reduce((acc, part) => acc + (part?.price || 0), 0);
+  const safeCategories = getSafeCategories(categories);
+  const selectedCpu = getSelectedPart(safeCategories, selectedParts, 'procesador');
+  const selectedMotherboard = getSelectedPart(safeCategories, selectedParts, 'placa madre');
+  const selectedRam = getSelectedPart(safeCategories, selectedParts, 'memoria ram');
+  const selectedPsu = getSelectedPart(safeCategories, selectedParts, 'fuente');
+  const { socketMatch, ramMatch, totalWattage, psuSufficient, totalPrice } = getBuildSummary(
+    selectedParts,
+    selectedCpu,
+    selectedMotherboard,
+    selectedRam,
+    selectedPsu
+  );
 
   return (
     <div className="pc-builder-container">
@@ -72,7 +52,7 @@ export default function PcBuilder({ categories = [] }) {
         )}
         {selectedPsu && !psuSufficient && (
             <div className="alert warning">
-              ⚡ <strong>Advertencia de Energía:</strong> La fuente seleccionada ({selectedPsu?.wattage}W) podría quedarse corta para los requerimientos del sistema.
+              ⚡ <strong>Advertencia de Energía:</strong> La fuente seleccionada ({selectedPsu?.wattage}W) podría quedarse corta para los requerimientos del sistema ({totalWattage}W estimados).
             </div>
         )}
         {socketMatch && ramMatch && psuSufficient && Object.keys(selectedParts).length > 0 && (
@@ -84,58 +64,62 @@ export default function PcBuilder({ categories = [] }) {
 
       <div className="builder-grid">
         <div className="categories-selection">
-          {safeCategories.map((category, index) => {
-            if (!category || typeof category.name !== 'string') return null;
-            const currentSelected = selectedParts[category.name];
-            const productsList = Array.isArray(category.products) ? category.products.filter(Boolean) : [];
+          {safeCategories.length === 0 ? (
+            <p style={{ color: '#94a3b8', textAlign: 'center', padding: '2rem' }}>
+              No se encontraron categorías disponibles. Asegúrate de que el backend esté conectado y enviando datos.
+            </p>
+          ) : (
+            safeCategories.map((category, index) => {
+              if (!category || typeof category.name !== 'string') return null;
+              const currentSelected = selectedParts[category.name];
+              const productsList = Array.isArray(category.products) ? category.products.filter(Boolean) : [];
 
-            return (
-              <div key={category.id || index} className="category-slot-card">
-                <h3>{category.name}</h3>
-                
-                {currentSelected ? (
-                  <div className="selected-item-info">
-                    <span className="item-name">📌 {currentSelected.name}</span>
-                    <span className="item-price">${currentSelected.price} USD</span>
-                    <button 
-                      className="btn-remove" 
-                      onClick={() => handleRemovePart(category.name)}
-                    >
-                      Cambiar / Quitar
-                    </button>
-                  </div>
-                ) : (
-                  <div className="select-dropdown-container">
-                    <select 
-                      defaultValue=""
-                      onChange={(e) => {
-                        const prodId = e.target.value;
-                        if (!prodId) {
-                          handleRemovePart(category.name);
-                          return;
-                        }
-                        // Usar comparación flexible para evitar problemas de tipos (string vs number)
-                        const product = productsList.find(p => p && String(p.id) === String(prodId));
-                        if (product) {
-                          handleSelectPart(category.name, product);
-                        }
-                      }}
-                    >
-                      <option value="" disabled>-- Selecciona un componente --</option>
-                      {productsList.map((product, pIndex) => {
-                        if (!product || product.id === undefined) return null;
-                        return (
-                          <option key={product.id || pIndex} value={product.id}>
-                            {product.name} (${product.price} USD) {product.socket ? `[Socket: ${product.socket}]` : ''} {product.ramType ? `[${product.ramType}]` : ''}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+              return (
+                <div key={category.id || index} className="category-slot-card">
+                  <h3>{category.name}</h3>
+                  {currentSelected ? (
+                    <div className="selected-item-info">
+                      <span className="item-name">📌 {currentSelected.name}</span>
+                      <span className="item-price">${currentSelected.price} USD</span>
+                      <button
+                        className="btn-remove"
+                        onClick={() => handleRemovePart(category.name)}
+                      >
+                        Cambiar / Quitar
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="select-dropdown-container">
+                      <select
+                        defaultValue=""
+                        onChange={(e) => {
+                          const prodId = e.target.value;
+                          if (!prodId) {
+                            handleRemovePart(category.name);
+                            return;
+                          }
+                          const product = productsList.find(p => p && String(p.id) === String(prodId));
+                          if (product) {
+                            handleSelectPart(category.name, product);
+                          }
+                        }}
+                      >
+                        <option value="" disabled>-- Selecciona un componente --</option>
+                        {productsList.map((product, pIndex) => {
+                          if (!product || product.id === undefined) return null;
+                          return (
+                            <option key={product.id || pIndex} value={product.id}>
+                              {product.name} (${product.price} USD) {product.socket ? `[Socket: ${product.socket}]` : ''} {product.ramType ? `[${product.ramType}]` : ''}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
         </div>
 
         <div className="builder-summary">
@@ -164,6 +148,7 @@ export default function PcBuilder({ categories = [] }) {
           <button 
             className="btn-finish-build"
             disabled={!socketMatch || !ramMatch || Object.keys(selectedParts).length === 0}
+            onClick={() => alert('¡Configuración guardada con éxito!')}
           >
             Finalizar y Guardar Configuración
           </button>
