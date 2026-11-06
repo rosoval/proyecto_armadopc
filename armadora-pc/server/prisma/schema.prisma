@@ -7,6 +7,38 @@ datasource db {
   provider = "postgresql"
 }
 
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  builds       PcBuild[]
+}
+
+model PcBuild {
+  id         Int        @id @default(autoincrement())
+  name       String
+  totalPrice Float
+  createdAt  DateTime   @default(now())
+  userId     Int
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items      BuildItem[]
+
+  @@index([userId, createdAt])
+}
+
+model BuildItem {
+  id        Int     @id @default(autoincrement())
+  quantity  Int     @default(1)
+  buildId   Int
+  productId Int
+  build     PcBuild @relation(fields: [buildId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([buildId, productId])
+}
+
 // Categorías: Procesador, Tarjeta de Video, Placa Madre, RAM, etc.
 model Category {
   id       Int       @id @default(autoincrement())
@@ -28,4 +60,5 @@ model Product {
   socket      String?  // Ej: "AM4", "LGA1700" (Para CPU y Motherboard)
   ramType     String?  // Ej: "DDR4", "DDR5" (Para Motherboard y RAM)
   wattage     Int?     // Consumo en Watts
+  buildItems  BuildItem[]
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import './InfoComponents.css';
 
 // Base de datos de información extensa e imágenes de referencia para cada componente
