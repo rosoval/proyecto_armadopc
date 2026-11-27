@@ -11,6 +11,7 @@ export default function AuthModal({ onClose, onSuccess }) {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // Envía el registro o inicio de sesión y recibe el usuario autenticado.
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
@@ -41,12 +42,14 @@ export default function AuthModal({ onClose, onSuccess }) {
     }
   }
 
+  // Cambia entre los modos de registro e inicio de sesión.
   function changeMode(nextMode) {
     setMode(nextMode);
     setError('');
   }
 
   return (
+    // Fondo modal que también permite cerrar al hacer clic fuera del diálogo.
     <div className="auth-backdrop" onMouseDown={(event) => {
       if (event.target === event.currentTarget) onClose();
     }}>
@@ -56,6 +59,7 @@ export default function AuthModal({ onClose, onSuccess }) {
         aria-modal="true"
         aria-labelledby="auth-title"
       >
+        {/* Título, descripción y cierre del diálogo. */}
         <button className="auth-close" type="button" onClick={onClose} aria-label="Cerrar">
           &times;
         </button>
@@ -67,6 +71,7 @@ export default function AuthModal({ onClose, onSuccess }) {
             : 'Inicia sesión para continuar.'}
         </p>
 
+        {/* Selector del modo de autenticación. */}
         <div className="auth-switch" role="tablist" aria-label="Acceso a la cuenta">
           <button
             type="button"
@@ -88,6 +93,7 @@ export default function AuthModal({ onClose, onSuccess }) {
           </button>
         </div>
 
+        {/* Formulario y mensajes de validación. */}
         <form className="auth-form" onSubmit={handleSubmit}>
           {mode === 'register' && (
             <label>

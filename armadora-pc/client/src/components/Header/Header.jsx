@@ -7,7 +7,9 @@ export default function Header({ activeTab, setActiveTab, onOpenAuth }) {
   return (
     <header className="main-header">
       <div className="header-container">
+        {/* Nombre de la aplicación. */}
         <h1 className="header-title">💻 PC Builder Pro</h1>
+        {/* Navegación entre las secciones principales. */}
         <nav>
           <ul className="nav-tabs">
             <li>
@@ -36,6 +38,7 @@ export default function Header({ activeTab, setActiveTab, onOpenAuth }) {
             </li>
           </ul>
         </nav>
+        {/* Acciones de cuenta según el estado de autenticación. */}
         <div className="account-actions">
           {user ? (
             <>

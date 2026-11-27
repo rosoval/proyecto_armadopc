@@ -16,6 +16,7 @@ import {
 import { useAuth } from '../../context/useAuth';
 
 export default function PcBuilder({ categories = [], onRequestAuth }) {
+  // Sesión del usuario y estado local del armador.
   const { user } = useAuth();
   const [selectedPlatform, setSelectedPlatform] = useState(null);
   const [selectedParts, setSelectedParts] = useState({});
@@ -29,6 +30,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
   const [savedBuildsError, setSavedBuildsError] = useState('');
   const [savedBuildsErrorOwnerId, setSavedBuildsErrorOwnerId] = useState(null);
 
+  // Categorías y piezas seleccionadas para calcular compatibilidad y precios.
   const safeCategories = Array.isArray(categories) ? categories.filter(Boolean) : [];
   const motherboardCategory = safeCategories.find((category) => getCategoryType(category.name) === 'motherboard');
   const motherboardName = motherboardCategory?.name;
@@ -50,6 +52,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
     selectedEntries,
   );
 
+  // Carga los armados guardados cuando hay una sesión activa.
   useEffect(() => {
     if (!user) return undefined;
     const controller = new AbortController();
@@ -72,6 +75,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
     return () => controller.abort();
   }, [user]);
 
+  // Actualiza la selección según los componentes compatibles.
   function handleSelectPart(category, product) {
     if (!category?.name || !product) return;
 
@@ -86,6 +90,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
     setSaveError('');
   }
 
+  // Cambia la plataforma y reinicia las selecciones incompatibles.
   function handlePlatformChange(platform) {
     setSelectedPlatform(platform);
     setSelectedParts({});
@@ -93,6 +98,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
     setSaveError('');
   }
 
+  // Quita una pieza o modifica su cantidad.
   function handleRemovePart(categoryName, productId) {
     setSelectedParts((previous) => removeSelectedPart(previous, categoryName, productId));
     setSaveMessage('');
@@ -108,6 +114,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
     setSaveMessage('');
   }
 
+  // Valida y guarda el armado en la cuenta del usuario.
   async function handleSaveBuild(event) {
     event.preventDefault();
     setSaveError('');
@@ -153,6 +160,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
         Elige componentes compatibles. Puedes agregar varias memorias RAM y unidades de almacenamiento.
       </p>
 
+      {/* Selección inicial de plataforma del procesador. */}
       {!selectedPlatform ? (
         <section className="platform-picker">
           <h3>Elige la plataforma de tu armado</h3>
@@ -174,6 +182,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
             </button>
           </div>
 
+      {/* Alertas sobre compatibilidad y potencia de la fuente. */}
       <div className="compatibility-alerts">
         {!socketMatch && (
           <div className="alert error" role="alert">
@@ -197,6 +206,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
         )}
       </div>
 
+      {/* Selector de piezas y resumen del armado actual. */}
       <div className="builder-grid">
         <div className="categories-selection">
           {safeCategories.length === 0 ? (
@@ -280,6 +290,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
           })}
         </div>
 
+        {/* Totales, acceso, formulario de guardado y armados previos. */}
         <aside className="builder-summary">
           <h3>Resumen de tu PC</h3>
           <ul className="summary-list">

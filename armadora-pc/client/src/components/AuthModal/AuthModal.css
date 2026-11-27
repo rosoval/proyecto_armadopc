@@ -1,3 +1,4 @@
+/* Fondo oscurecido y ventana del diálogo. */
 .auth-backdrop {
   position: fixed;
   inset: 0;
@@ -44,6 +45,7 @@
   font-size: 0.95rem;
 }
 
+/* Control para cerrar el modal. */
 .auth-close {
   position: absolute;
   top: 0.8rem;
@@ -63,6 +65,7 @@
   color: #fff;
 }
 
+/* Pestañas para elegir registro o inicio de sesión. */
 .auth-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -88,6 +91,7 @@
   color: #f8fafc;
 }
 
+/* Campos, validaciones y botón del formulario. */
 .auth-form {
   display: grid;
   gap: 1rem;
@@ -153,6 +157,7 @@
   cursor: wait;
 }
 
+/* Ajuste de espacios para móviles. */
 @media (max-width: 480px) {
   .auth-dialog {
     padding: 1.5rem;

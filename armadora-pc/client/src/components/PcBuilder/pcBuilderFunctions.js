@@ -1,5 +1,6 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
+// Clasifica categorías y filtra procesadores por plataforma.
 export function getCategoryType(name) {
   const normalized = name.toLowerCase();
   if (normalized.includes('procesador')) return 'cpu';
@@ -21,6 +22,7 @@ export function getPlatformCpus(categories, platform) {
   return (cpuCategory?.products || []).filter((product) => getCpuBrand(product.name) === platform);
 }
 
+// Prepara las piezas seleccionadas y calcula precios y compatibilidad.
 export function getSelectedEntries(selectedParts) {
   return Object.entries(selectedParts).flatMap(([categoryName, parts]) => (
     parts.map(({ product, quantity }) => ({ categoryName, product, quantity }))
@@ -81,6 +83,7 @@ export function getCategoryProducts(category, cpu, motherboard, platform, platfo
   return products;
 }
 
+// Actualiza la selección respetando las reglas de compatibilidad.
 export function updateSelectedParts(previous, category, product, motherboardName, categories) {
   const currentParts = previous[category.name] || [];
   const updated = { ...previous };
@@ -136,6 +139,7 @@ export function updateSelectedQuantity(previous, categoryName, productId, quanti
   };
 }
 
+// Lee y guarda armados a través de la API con la cookie de sesión.
 export async function fetchSavedBuilds(signal) {
   const response = await fetch(`${API_URL}/api/builds`, {
     credentials: 'include',

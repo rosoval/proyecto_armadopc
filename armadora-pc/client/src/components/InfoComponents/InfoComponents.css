@@ -1,3 +1,4 @@
+/* Grilla del listado de componentes y tarjetas. */
 .info-components-container {
   width: 100%;
   max-width: 1100px;
@@ -60,6 +61,7 @@
   filter: brightness(1);
 }
 
+/* Icono superpuesto e información de cada tarjeta. */
 .card-badge-icon {
   position: absolute;
   bottom: 10px;
@@ -116,6 +118,7 @@
   color: #f1f5f9;
 }
 
+/* Espaciado de la vista detallada en pantallas amplias. */
 @media (min-width: 768px) {
   .component-detail-container {
     padding: 2.5rem 3rem;
@@ -163,6 +166,7 @@
   margin: 0;
 }
 
+/* Imagen principal y resumen del componente. */
 .detail-banner {
   width: 100%;
   height: 220px;
@@ -200,6 +204,7 @@
   border-bottom: 1px solid #1e293b;
 }
 
+/* Explicación, lista de características y consejo final. */
 .detail-section {
   margin-bottom: 1.5rem;
 }

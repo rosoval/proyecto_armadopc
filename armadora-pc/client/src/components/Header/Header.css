@@ -1,3 +1,4 @@
+/* Barra superior fija y estructura del encabezado. */
 .main-header {
   background-color: #0b0f17; /* Fondo gris muy oscuro / casi negro a juego con el resto */
   border-bottom: 1px solid #1e293b; /* Borde sutil oscuro */
@@ -28,6 +29,7 @@
   font-weight: 700;
 }
 
+/* Pestañas de navegación y estado activo. */
 .nav-tabs {
   display: flex;
   gap: 0.5rem;
@@ -61,6 +63,7 @@
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
+/* Estado de sesión y botones de cuenta. */
 .account-actions {
   display: flex;
   align-items: center;
@@ -89,6 +92,7 @@
   color: #fff;
 }
 
+/* Distribución del encabezado en pantallas pequeñas. */
 @media (max-width: 700px) {
   .header-container {
     justify-content: center;

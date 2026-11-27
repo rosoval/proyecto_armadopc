@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import './AssemblyGuide.css';
 
+// Pasos de armado con sus explicaciones, medios de referencia y consejos.
 const stepsData = [
   {
     id: 1,
@@ -135,11 +136,13 @@ const stepsData = [
 ];
 
 export default function AssemblyGuide() {
+  // Paso seleccionado para mostrar la explicación completa.
   const [selectedStep, setSelectedStep] = useState(null);
 
   if (selectedStep) {
     return (
       <div className="assembly-guide-container">
+        {/* Regreso al listado y encabezado del paso actual. */}
         <button className="btn-back" onClick={() => setSelectedStep(null)}>
           ← Volver a todos los pasos
         </button>
@@ -152,6 +155,7 @@ export default function AssemblyGuide() {
 
           <p className="step-description">{selectedStep.description}</p>
 
+          {/* Imagen ilustrativa y enlace al minuto correspondiente del video. */}
           <div className="media-container">
             <div className="media-box">
               <h4>📸 Imagen de referencia</h4>
@@ -176,6 +180,7 @@ export default function AssemblyGuide() {
             </div>
           </div>
 
+          {/* Consejos y advertencias para completar el paso con seguridad. */}
           <div className="tips-box">
             <h4>💡 Consejos clave y advertencias</h4>
             <ul>
@@ -191,11 +196,13 @@ export default function AssemblyGuide() {
 
   return (
     <div className="assembly-guide-container">
+      {/* Presentación de la guía de armado. */}
       <h2>🛠️ Guía Paso a Paso para Armar tu PC</h2>
       <p className="assembly-subtitle">
         Tutorial secuencial definitivo en 10 etapas lógicas. Haz clic en cualquier paso para ver los detalles, imágenes y enlaces directos al video en sus minutos exactos.
       </p>
 
+      {/* Tarjetas que permiten abrir el detalle de cada etapa. */}
       <div className="steps-grid">
         {stepsData.map((step) => (
           <div key={step.id} className="step-card" onClick={() => setSelectedStep(step)}>

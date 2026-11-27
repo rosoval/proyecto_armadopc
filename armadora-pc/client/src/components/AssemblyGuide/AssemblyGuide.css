@@ -1,3 +1,4 @@
+/* Contenedor, título y descripción de la guía. */
 .assembly-guide-container {
   width: 100%;
   max-width: 1200px;
@@ -24,7 +25,7 @@
   line-height: 1.5;
 }
 
-/* Grilla de Tarjetas */
+/* Grilla y tarjetas del listado de pasos. */
 .steps-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -81,7 +82,7 @@
   color: #60a5fa;
 }
 
-/* Vista Detallada del Paso */
+/* Encabezado y descripción de la vista detallada. */
 .step-detail-container {
   background: #121824;
   border-radius: 20px;
@@ -130,7 +131,7 @@
   margin-bottom: 1.5rem;
 }
 
-/* Contenedor de Medios (Imagen y Video a la par) */
+/* Imagen y video de referencia del paso. */
 .media-container {
   display: grid;
   grid-template-columns: 1fr;
@@ -204,6 +205,7 @@
   transform: translateY(-2px);
 }
 
+/* Consejos del paso y advertencias importantes. */
 .tips-box {
   background: rgba(6, 78, 59, 0.2);
   border: 1px solid #065f46;

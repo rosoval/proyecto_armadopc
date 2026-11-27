@@ -1,3 +1,4 @@
+/* Pie de página y texto de marca. */
 .main-footer {
   background-color: #0b0f17;
   border-top: 1px solid #1e293b;
@@ -16,6 +17,7 @@
   gap: 0.5rem;
 }
 
+/* Énfasis en el nombre del producto y aviso de copyright. */
 .footer-container strong {
   color: #e2e8f0;
 }

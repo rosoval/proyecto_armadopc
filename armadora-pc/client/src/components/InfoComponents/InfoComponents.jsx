@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import './InfoComponents.css';
 
-// Base de datos de información extensa e imágenes de referencia para cada componente
+// Contenido educativo mostrado en las tarjetas y sus vistas detalladas.
 const detailedData = {
   cpu: {
     title: "Procesador (CPU)",
@@ -84,6 +84,7 @@ const detailedData = {
 };
 
 export default function InfoComponents() {
+  // Mantiene la tarjeta seleccionada para alternar entre listado y detalle.
   const [selectedComponentKey, setSelectedComponentKey] = useState(null);
 
   const activeComponent = selectedComponentKey ? detailedData[selectedComponentKey] : null;
@@ -91,6 +92,7 @@ export default function InfoComponents() {
   if (activeComponent) {
     return (
       <div className="component-detail-container">
+        {/* Regreso al listado y título del componente. */}
         <button className="btn-back" onClick={() => setSelectedComponentKey(null)}>
           ← Volver al listado
         </button>
@@ -102,6 +104,7 @@ export default function InfoComponents() {
           </div>
         </div>
 
+        {/* Imagen principal y resumen del componente. */}
         <div className="detail-banner">
           <img 
             src={activeComponent.image} 
@@ -112,6 +115,7 @@ export default function InfoComponents() {
 
         <p className="detail-summary"><strong>Resumen:</strong> {activeComponent.summary}</p>
         
+        {/* Explicación técnica y lista de características. */}
         <div className="detail-section">
           <h3>¿Cómo funciona y por qué es importante?</h3>
           <p>{activeComponent.deepDive}</p>
@@ -126,6 +130,7 @@ export default function InfoComponents() {
           </ul>
         </div>
 
+        {/* Recomendación práctica para elegir o instalar la pieza. */}
         <div className="detail-tip">
           <h4>💡 Consejo útil:</h4>
           <p>{activeComponent.tip}</p>
@@ -136,9 +141,11 @@ export default function InfoComponents() {
 
   return (
     <div className="info-components-container">
+      {/* Encabezado de la sección educativa. */}
       <h2>📚 Conoce los Componentes de una PC</h2>
       <p className="info-subtitle">Haz clic en cualquier componente para ver su información detallada e imágenes de referencia.</p>
 
+      {/* Tarjetas que permiten abrir la información de cada componente. */}
       <div className="components-grid">
         {Object.entries(detailedData).map(([key, item]) => (
           <div 
@@ -146,6 +153,7 @@ export default function InfoComponents() {
             className="component-card"
             onClick={() => setSelectedComponentKey(key)}
           >
+            {/* Imagen, icono, resumen y enlace visual de la tarjeta. */}
             <div className="card-image-wrapper">
               <img src={item.image} alt={item.title} className="card-img" />
               <span className="card-badge-icon">{item.icon}</span>
