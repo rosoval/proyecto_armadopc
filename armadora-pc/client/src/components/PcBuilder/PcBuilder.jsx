@@ -13,10 +13,10 @@ import {
   updateSelectedParts,
   updateSelectedQuantity,
 } from './pcBuilderFunctions';
+import { useAuth } from '../../context/useAuth';
 
-const AUTH_TOKEN_KEY = 'authToken';
-
-export default function PcBuilder({ categories = [], user, onRequestAuth }) {
+export default function PcBuilder({ categories = [], onRequestAuth }) {
+  const { user } = useAuth();
   const [selectedPlatform, setSelectedPlatform] = useState(null);
   const [selectedParts, setSelectedParts] = useState({});
   const [buildName, setBuildName] = useState('');
@@ -51,13 +51,10 @@ export default function PcBuilder({ categories = [], user, onRequestAuth }) {
   );
 
   useEffect(() => {
-    if (!user) return;
-
-    const token = localStorage.getItem(AUTH_TOKEN_KEY);
-    if (!token) return;
+    if (!user) return undefined;
     const controller = new AbortController();
 
-    fetchSavedBuilds(token, controller.signal)
+    fetchSavedBuilds(controller.signal)
       .then((builds) => {
         setSavedBuilds(builds);
         setSavedBuildsOwnerId(user.id);
@@ -131,9 +128,8 @@ export default function PcBuilder({ categories = [], user, onRequestAuth }) {
 
     setSaving(true);
     try {
-      const token = localStorage.getItem(AUTH_TOKEN_KEY);
       const name = buildName.trim() || `Armado ${new Date().toLocaleDateString('es')}`;
-      const build = await saveBuild(token, name, selectedEntries);
+      const build = await saveBuild(name, selectedEntries);
 
       setSavedBuilds((previous) => [build, ...previous]);
       setSavedBuildsOwnerId(user.id);

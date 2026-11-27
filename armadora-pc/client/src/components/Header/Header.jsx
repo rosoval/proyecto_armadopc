@@ -1,6 +1,9 @@
 import './Header.css';
+import { useAuth } from '../../context/useAuth';
 
-export default function Header({ activeTab, setActiveTab, user, onOpenAuth, onLogout }) {
+export default function Header({ activeTab, setActiveTab, onOpenAuth }) {
+  const { user, logout } = useAuth();
+
   return (
     <header className="main-header">
       <div className="header-container">
@@ -37,7 +40,7 @@ export default function Header({ activeTab, setActiveTab, user, onOpenAuth, onLo
           {user ? (
             <>
               <span className="account-name">Hola, {user.name}</span>
-              <button className="account-button" type="button" onClick={onLogout}>
+              <button className="account-button" type="button" onClick={logout}>
                 Cerrar sesión
               </button>
             </>

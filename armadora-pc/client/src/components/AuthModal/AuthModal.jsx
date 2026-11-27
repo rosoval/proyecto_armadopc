@@ -20,11 +20,12 @@ export default function AuthModal({ onClose, onSuccess }) {
       const response = await fetch(`${API_URL}/api/auth/${mode}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ name, email, password }),
       });
       const data = await response.json();
 
-      if (!response.ok || !data.success || !data.token || !data.user) {
+      if (!response.ok || !data.success || !data.user) {
         throw new Error(data.error || 'No se pudo completar la solicitud.');
       }
 

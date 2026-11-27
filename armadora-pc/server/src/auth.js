@@ -1,22 +1,35 @@
 const {
+  createHash,
   createHmac,
   randomBytes,
   scrypt: scryptCallback,
   timingSafeEqual,
 } = require('node:crypto');
+const bcrypt = require('bcryptjs');
 const { promisify } = require('node:util');
 
 const scrypt = promisify(scryptCallback);
 const PASSWORD_KEY_LENGTH = 64;
+const BCRYPT_ROUNDS = 12;
 const TOKEN_LIFETIME_SECONDS = 60 * 60 * 24 * 7;
 
+function preparePassword(password) {
+  return createHash('sha256').update(password, 'utf8').digest('hex');
+}
+
 async function hashPassword(password) {
-  const salt = randomBytes(16);
-  const key = await scrypt(password, salt, PASSWORD_KEY_LENGTH);
-  return `${salt.toString('hex')}:${key.toString('hex')}`;
+  return bcrypt.hash(preparePassword(password), BCRYPT_ROUNDS);
 }
 
 async function verifyPassword(password, storedHash) {
+  if (typeof password !== 'string' || typeof storedHash !== 'string') {
+    return false;
+  }
+
+  if (/^\$2[aby]\$\d\d\$/.test(storedHash)) {
+    return bcrypt.compare(preparePassword(password), storedHash);
+  }
+
   const [saltHex, keyHex, ...extra] = storedHash.split(':');
   if (
     extra.length
@@ -30,6 +43,14 @@ async function verifyPassword(password, storedHash) {
   const expectedKey = Buffer.from(keyHex, 'hex');
   const actualKey = await scrypt(password, salt, PASSWORD_KEY_LENGTH);
   return timingSafeEqual(actualKey, expectedKey);
+}
+
+function isLegacyPasswordHash(storedHash) {
+  if (typeof storedHash !== 'string') return false;
+  const [saltHex, keyHex, ...extra] = storedHash.split(':');
+  return !extra.length
+    && /^[a-f0-9]{32}$/i.test(saltHex || '')
+    && /^[a-f0-9]{128}$/i.test(keyHex || '');
 }
 
 function signToken(userId, secret, now = Math.floor(Date.now() / 1000)) {
@@ -81,4 +102,10 @@ function verifyToken(token, secret, now = Math.floor(Date.now() / 1000)) {
   }
 }
 
-module.exports = { hashPassword, signToken, verifyPassword, verifyToken };
+module.exports = {
+  hashPassword,
+  isLegacyPasswordHash,
+  signToken,
+  verifyPassword,
+  verifyToken,
+};

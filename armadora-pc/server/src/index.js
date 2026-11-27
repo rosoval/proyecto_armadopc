@@ -2,12 +2,14 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const { randomBytes } = require('node:crypto');
 const { PrismaClient } = require('@prisma/client');
 const { PrismaPg } = require('@prisma/adapter-pg');
 const { Pool } = require('pg');
 const {
   hashPassword,
+  isLegacyPasswordHash,
   signToken,
   verifyPassword,
   verifyToken,
@@ -27,8 +29,30 @@ const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
 const app = express();
+const AUTH_COOKIE_NAME = 'authToken';
+const isProduction = process.env.NODE_ENV === 'production';
+const authCookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? 'none' : 'lax',
+  path: '/',
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+};
+const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-app.use(cors());
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('El origen no está permitido por CORS.'));
+  },
+  credentials: true,
+}));
+app.use(cookieParser());
 app.use(express.json());
 
 const publicUser = ({ id, name, email, createdAt }) => ({
@@ -43,10 +67,19 @@ const authError = (res, status, message) => (
 );
 
 function getAuthenticatedUserId(req) {
-  const match = /^Bearer\s+(\S+)$/i.exec(req.get('authorization') || '');
-  const tokenData = match ? verifyToken(match[1], tokenSecret) : null;
+  const token = req.cookies?.[AUTH_COOKIE_NAME];
+  const tokenData = token ? verifyToken(token, tokenSecret) : null;
   const userId = tokenData ? Number(tokenData.sub) : NaN;
   return Number.isSafeInteger(userId) && userId > 0 ? userId : null;
+}
+
+function setAuthCookie(res, userId) {
+  res.cookie(AUTH_COOKIE_NAME, signToken(userId, tokenSecret), authCookieOptions);
+}
+
+function clearAuthCookie(res) {
+  const { maxAge, ...clearOptions } = authCookieOptions;
+  res.clearCookie(AUTH_COOKIE_NAME, clearOptions);
 }
 
 app.post('/api/auth/register', async (req, res) => {
@@ -78,9 +111,9 @@ app.post('/api/auth/register', async (req, res) => {
       },
     });
 
+    setAuthCookie(res, user.id);
     return res.status(201).json({
       success: true,
-      token: signToken(user.id, tokenSecret),
       user: publicUser(user),
     });
   } catch (error) {
@@ -108,9 +141,16 @@ app.post('/api/auth/login', async (req, res) => {
       return authError(res, 401, 'El correo o la contraseña no son correctos.');
     }
 
+    if (isLegacyPasswordHash(user.passwordHash)) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash: await hashPassword(password) },
+      });
+    }
+
+    setAuthCookie(res, user.id);
     return res.json({
       success: true,
-      token: signToken(user.id, tokenSecret),
       user: publicUser(user),
     });
   } catch (error) {
@@ -119,9 +159,15 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
+app.post('/api/auth/logout', (req, res) => {
+  clearAuthCookie(res);
+  return res.json({ success: true });
+});
+
 app.get('/api/auth/me', async (req, res) => {
   const userId = getAuthenticatedUserId(req);
   if (!userId) {
+    clearAuthCookie(res);
     return authError(res, 401, 'La sesión no es válida. Inicia sesión de nuevo.');
   }
 

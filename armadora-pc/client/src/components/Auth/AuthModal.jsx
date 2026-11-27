@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import './Auth.css';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 export default function Auth({ onLoginSuccess }) {
   const [isLogin, setIsLogin] = useState(true);
@@ -14,7 +16,7 @@ export default function Auth({ onLoginSuccess }) {
     setError('');
     setSuccessMsg('');
 
-    const endpoint = isLogin ? 'http://localhost:4000/api/auth/login' : 'http://localhost:4000/api/auth/register';
+    const endpoint = `${API_URL}/api/auth/${isLogin ? 'login' : 'register'}`;
     
     const payload = isLogin ? { email, password } : { name, email, password };
 
@@ -22,25 +24,22 @@ export default function Auth({ onLoginSuccess }) {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        credentials: 'include',
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
 
-      if (!response.ok || !data.success) {
+      if (!response.ok || !data.success || !data.user) {
         throw new Error(data.error || 'Ocurrió un error en la autenticación.');
       }
 
       if (isLogin) {
-        // Guardar token y datos del usuario en localStorage
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
         if (onLoginSuccess) onLoginSuccess(data.user);
         alert(`¡Bienvenido de nuevo, ${data.user.name}!`);
       } else {
-        setSuccessMsg('¡Registro exitoso! Ahora puedes iniciar sesión.');
-        setIsLogin(true);
-        setPassword('');
+        if (onLoginSuccess) onLoginSuccess(data.user);
+        setSuccessMsg('¡Registro exitoso! Tu sesión ya está iniciada.');
       }
     } catch (err) {
       setError(err.message);

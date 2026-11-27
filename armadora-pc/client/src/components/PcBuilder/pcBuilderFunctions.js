@@ -136,9 +136,9 @@ export function updateSelectedQuantity(previous, categoryName, productId, quanti
   };
 }
 
-export async function fetchSavedBuilds(token, signal) {
+export async function fetchSavedBuilds(signal) {
   const response = await fetch(`${API_URL}/api/builds`, {
-    headers: { Authorization: `Bearer ${token}` },
+    credentials: 'include',
     signal,
   });
   const data = await response.json();
@@ -148,13 +148,11 @@ export async function fetchSavedBuilds(token, signal) {
   return data.builds;
 }
 
-export async function saveBuild(token, name, entries) {
+export async function saveBuild(name, entries) {
   const response = await fetch(`${API_URL}/api/builds`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify({
       name,
       items: entries.map(({ product, quantity }) => ({

@@ -5,17 +5,17 @@ import InfoComponents from './components/InfoComponents/InfoComponents';
 import AssemblyGuide from './components/AssemblyGuide/AssemblyGuide';
 import Footer from './components/Footer/Footer';
 import AuthModal from './components/AuthModal/AuthModal';
+import { useAuth } from './context/useAuth';
 import './App.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
-const AUTH_TOKEN_KEY = 'authToken';
 
 export default function App() {
+  const { login, authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState('info');
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [categoriesError, setCategoriesError] = useState('');
-  const [user, setUser] = useState(null);
   const [authOpen, setAuthOpen] = useState(false);
 
   useEffect(() => {
@@ -40,56 +40,18 @@ export default function App() {
       });
   }, []);
 
-  useEffect(() => {
-    const token = localStorage.getItem(AUTH_TOKEN_KEY);
-    if (!token) return;
-
-    fetch(`${API_URL}/api/auth/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(async (response) => {
-        if (response.status === 401) {
-          localStorage.removeItem(AUTH_TOKEN_KEY);
-          return null;
-        }
-        const data = await response.json();
-        if (!response.ok || !data.success || !data.user) {
-          throw new Error(data.error || 'La sesión ya no es válida.');
-        }
-        return data.user;
-      })
-      .then((authenticatedUser) => {
-        if (authenticatedUser) setUser(authenticatedUser);
-      })
-      .catch((error) => {
-        console.error('No se pudo recuperar la sesión:', error);
-      });
-  }, []);
-
-  function handleAuthSuccess({ token, user: authenticatedUser }) {
-    localStorage.setItem(AUTH_TOKEN_KEY, token);
-    setUser(authenticatedUser);
-  }
-
-  function handleLogout() {
-    localStorage.removeItem(AUTH_TOKEN_KEY);
-    setUser(null);
-  }
-
   return (
     <div className="app-container">
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        user={user}
         onOpenAuth={() => setAuthOpen(true)}
-        onLogout={handleLogout}
       />
       {authOpen && (
         <AuthModal
           onClose={() => setAuthOpen(false)}
           onSuccess={(data) => {
-            handleAuthSuccess(data);
+            login(data.user);
             setAuthOpen(false);
           }}
         />
@@ -101,12 +63,13 @@ export default function App() {
         {activeTab === 'builder' && (
           loading ? (
             <div className="loading-container">Cargando componentes...</div>
+          ) : authLoading ? (
+            <div className="loading-container">Comprobando sesión...</div>
           ) : categoriesError ? (
             <div className="app-error" role="alert">{categoriesError}</div>
           ) : (
             <PcBuilder
               categories={categories}
-              user={user}
               onRequestAuth={() => setAuthOpen(true)}
             />
           )
