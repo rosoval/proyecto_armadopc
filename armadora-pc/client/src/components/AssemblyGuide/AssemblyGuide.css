@@ -170,39 +170,17 @@
   background: #1a2234;
   border-radius: 12px;
   border: 1px solid #1e293b;
-  height: 220px;
+  height: 100%;
   box-sizing: border-box;
-  padding: 1.2rem;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
+  overflow: hidden;
 }
 
-.video-card-box p {
-  color: #94a3b8;
-  margin: 0 0 1rem 0;
-  font-size: 0.88rem;
-  line-height: 1.4;
-}
-
-.btn-youtube {
-  background: #3b82f6;
-  color: #ffffff;
-  padding: 0.65rem 1.25rem;
-  border-radius: 8px;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.9rem;
-  display: inline-block;
-  transition: background 0.2s ease, transform 0.1s ease;
-  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
-}
-
-.btn-youtube:hover {
-  background: #2563eb;
-  transform: translateY(-2px);
+.video-card-box iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
 }
 
 /* Consejos del paso y advertencias importantes. */

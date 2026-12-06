@@ -19,6 +19,7 @@ model User {
 model PcBuild {
   id         Int        @id @default(autoincrement())
   name       String
+  platform   String?
   totalPrice Float
   createdAt  DateTime   @default(now())
   userId     Int

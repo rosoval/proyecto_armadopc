@@ -1,34 +1,28 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+import { getCategoryType, getCpuBrand, getSavedBuildPlatform } from './buildPlatform.js';
 
-// Clasifica categorías y filtra procesadores por plataforma.
-export function getCategoryType(name) {
-  const normalized = name.toLowerCase();
-  if (normalized.includes('procesador')) return 'cpu';
-  if (normalized.includes('placa madre') || normalized.includes('motherboard')) return 'motherboard';
-  if (normalized.includes('ram') || normalized.includes('memoria')) return 'ram';
-  if (normalized.includes('almacenamiento') || normalized.includes('storage')) return 'storage';
-  return 'single';
-}
+export { getCategoryType, getSavedBuildPlatform };
 
-function getCpuBrand(name) {
-  const normalized = name.trim().toLowerCase();
-  if (normalized.startsWith('intel ')) return 'intel';
-  if (normalized.startsWith('amd ')) return 'amd';
-  return null;
-}
-
+/**
+ * Obtiene los procesadores de las categorías de productos que coinciden con la plataforma indicada.
+ */
 export function getPlatformCpus(categories, platform) {
   const cpuCategory = categories.find((category) => getCategoryType(category.name) === 'cpu');
   return (cpuCategory?.products || []).filter((product) => getCpuBrand(product.name) === platform);
 }
 
-// Prepara las piezas seleccionadas y calcula precios y compatibilidad.
+/**
+ * Convierte las piezas agrupadas por categoría en una lista plana con categoría, producto y cantidad.
+ */
 export function getSelectedEntries(selectedParts) {
   return Object.entries(selectedParts).flatMap(([categoryName, parts]) => (
     parts.map(({ product, quantity }) => ({ categoryName, product, quantity }))
   ));
 }
 
+/**
+ * Calcula el costo total, el consumo estimado y si la fuente seleccionada alcanza para el armado.
+ */
 export function getBuildSummary(entries) {
   const totalPrice = entries.reduce(
     (total, { product, quantity }) => total + (Number(product.price) || 0) * quantity,
@@ -53,6 +47,9 @@ export function getBuildSummary(entries) {
   };
 }
 
+/**
+ * Comprueba que el procesador use el socket de la placa y que la memoria coincida con su tipo de RAM.
+ */
 export function checkCompatibility(cpu, motherboard, entries) {
   return {
     socketMatch: !cpu?.socket || !motherboard || cpu.socket === motherboard.socket,
@@ -64,6 +61,9 @@ export function checkCompatibility(cpu, motherboard, entries) {
   };
 }
 
+/**
+ * Filtra productos de una categoría según la plataforma, el socket y el tipo de RAM seleccionados.
+ */
 export function getCategoryProducts(category, cpu, motherboard, platform, platformSockets) {
   let products = Array.isArray(category.products) ? category.products.filter(Boolean) : [];
   const type = getCategoryType(category.name);
@@ -83,7 +83,9 @@ export function getCategoryProducts(category, cpu, motherboard, platform, platfo
   return products;
 }
 
-// Actualiza la selección respetando las reglas de compatibilidad.
+/**
+ * Agrega o reemplaza un producto seleccionado y elimina componentes incompatibles con la nueva selección.
+ */
 export function updateSelectedParts(previous, category, product, motherboardName, categories) {
   const currentParts = previous[category.name] || [];
   const updated = { ...previous };
@@ -116,6 +118,9 @@ export function updateSelectedParts(previous, category, product, motherboardName
   return updated;
 }
 
+/**
+ * Quita de una categoría el producto cuyo identificador coincide y conserva los demás seleccionados.
+ */
 export function removeSelectedPart(previous, categoryName, productId) {
   const updated = { ...previous };
   const remaining = (updated[categoryName] || []).filter(
@@ -126,6 +131,9 @@ export function removeSelectedPart(previous, categoryName, productId) {
   return updated;
 }
 
+/**
+ * Cambia la cantidad de un producto si es un entero entre 1 y 16; si no, conserva la selección actual.
+ */
 export function updateSelectedQuantity(previous, categoryName, productId, quantity) {
   const nextQuantity = Number(quantity);
   if (!Number.isInteger(nextQuantity) || nextQuantity < 1 || nextQuantity > 16) {
@@ -139,7 +147,9 @@ export function updateSelectedQuantity(previous, categoryName, productId, quanti
   };
 }
 
-// Lee y guarda armados a través de la API con la cookie de sesión.
+/**
+ * Solicita a la API los armados guardados y permite cancelar la solicitud mediante un AbortSignal.
+ */
 export async function fetchSavedBuilds(signal) {
   const response = await fetch(`${API_URL}/api/builds`, {
     credentials: 'include',
@@ -152,13 +162,17 @@ export async function fetchSavedBuilds(signal) {
   return data.builds;
 }
 
-export async function saveBuild(name, entries) {
+/**
+ * Envía a la API un armado con su nombre, plataforma y productos con sus cantidades.
+ */
+export async function saveBuild(name, platform, entries) {
   const response = await fetch(`${API_URL}/api/builds`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     body: JSON.stringify({
       name,
+      platform,
       items: entries.map(({ product, quantity }) => ({
         productId: product.id,
         quantity,

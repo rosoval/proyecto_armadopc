@@ -4,8 +4,8 @@ import {
   checkCompatibility,
   fetchSavedBuilds,
   getBuildSummary,
-  getCategoryProducts,
   getCategoryType,
+  getSavedBuildPlatform,
   getPlatformCpus,
   getSelectedEntries,
   removeSelectedPart,
@@ -14,6 +14,8 @@ import {
   updateSelectedQuantity,
 } from './pcBuilderFunctions';
 import { useAuth } from '../../context/useAuth';
+import BuilderCategories from './BuilderCategories';
+import BuilderSummary from './BuilderSummary';
 
 export default function PcBuilder({ categories = [], onRequestAuth }) {
   // Sesión del usuario y estado local del armador.
@@ -44,7 +46,10 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
 
   const selectedEntries = getSelectedEntries(selectedParts);
   const { totalPrice, selectedPsu, psuSufficient } = getBuildSummary(selectedEntries);
-  const visibleSavedBuilds = savedBuildsOwnerId === user?.id ? savedBuilds : [];
+  const ownedSavedBuilds = savedBuildsOwnerId === user?.id ? savedBuilds : [];
+  const visibleSavedBuilds = ownedSavedBuilds.filter(
+    (build) => getSavedBuildPlatform(build) === selectedPlatform,
+  );
   const visibleSavedBuildsError = savedBuildsErrorOwnerId === user?.id ? savedBuildsError : '';
   const { socketMatch, ramMatch } = checkCompatibility(
     selectedCpu,
@@ -136,7 +141,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
     setSaving(true);
     try {
       const name = buildName.trim() || `Armado ${new Date().toLocaleDateString('es')}`;
-      const build = await saveBuild(name, selectedEntries);
+      const build = await saveBuild(name, selectedPlatform, selectedEntries);
 
       setSavedBuilds((previous) => [build, ...previous]);
       setSavedBuildsOwnerId(user.id);
@@ -208,175 +213,36 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
 
       {/* Selector de piezas y resumen del armado actual. */}
       <div className="builder-grid">
-        <div className="categories-selection">
-          {safeCategories.length === 0 ? (
-            <p className="builder-empty">No se encontraron categorías disponibles.</p>
-          ) : safeCategories.map((category) => {
-            if (!category || typeof category.name !== 'string') return null;
-            const currentParts = selectedParts[category.name] || [];
-            const products = getCategoryProducts(
-              category,
-              selectedCpu,
-              selectedMotherboard,
-              selectedPlatform,
-              platformSockets,
-            );
-            const type = getCategoryType(category.name);
-            const multiple = type === 'ram' || type === 'storage';
-
-            return (
-              <section key={category.id || category.name} className="category-slot-card">
-                <h3>{category.name}</h3>
-                {multiple && (
-                  <p className="category-hint">Puedes agregar varios productos y ajustar sus unidades.</p>
-                )}
-                {currentParts.map(({ product, quantity }) => (
-                  <div key={product.id} className="selected-item-info">
-                    <span className="item-name">{product.name}</span>
-                    <span className="item-price">${Number(product.price).toFixed(2)} USD c/u</span>
-                    {multiple && (
-                      <label className="quantity-control">
-                        Cantidad
-                        <input
-                          type="number"
-                          min="1"
-                          max="16"
-                          value={quantity}
-                          onChange={(event) => handleQuantityChange(
-                            category.name,
-                            product.id,
-                            event.target.value,
-                          )}
-                        />
-                      </label>
-                    )}
-                    <button
-                      className="btn-remove"
-                      type="button"
-                      onClick={() => handleRemovePart(category.name, product.id)}
-                    >
-                      Quitar
-                    </button>
-                  </div>
-                ))}
-                {(!multiple && currentParts.length > 0) ? null : (
-                  <div className="select-dropdown-container">
-                    <select
-                      value=""
-                      onChange={(event) => {
-                        const product = products.find((item) => String(item.id) === event.target.value);
-                        if (product) handleSelectPart(category, product);
-                      }}
-                    >
-                      <option value="" disabled>
-                        {products.length ? '-- Selecciona un componente --' : '-- No hay componentes compatibles --'}
-                      </option>
-                      {products.map((product) => (
-                        <option
-                          key={product.id}
-                          value={product.id}
-                          disabled={currentParts.some((part) => part.product.id === product.id)}
-                        >
-                          {product.name} (${Number(product.price).toFixed(2)} USD)
-                          {product.socket ? ` [Socket: ${product.socket}]` : ''}
-                          {product.ramType ? ` [${product.ramType}]` : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-              </section>
-            );
-          })}
-        </div>
-
-        {/* Totales, acceso, formulario de guardado y armados previos. */}
-        <aside className="builder-summary">
-          <h3>Resumen de tu PC</h3>
-          <ul className="summary-list">
-            {selectedEntries.length === 0 ? (
-              <li className="empty-summary">Aún no has seleccionado componentes.</li>
-            ) : selectedEntries.map(({ categoryName, product, quantity }) => (
-              <li key={`${categoryName}-${product.id}`} className="summary-item">
-                <span>
-                  <strong>{categoryName}:</strong> {product.name}
-                  {quantity > 1 ? ` × ${quantity}` : ''}
-                </span>
-                <span>${(Number(product.price) * quantity).toFixed(2)} USD</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="summary-total">
-            <h3>Total estimado</h3>
-            <span className="total-price">${totalPrice.toFixed(2)} USD</span>
-          </div>
-
-          <form className="save-build-form" onSubmit={handleSaveBuild}>
-            <label htmlFor="build-name">Nombre del armado</label>
-            <input
-              id="build-name"
-              type="text"
-              maxLength={80}
-              placeholder="Ej. PC para juegos"
-              value={buildName}
-              onChange={(event) => setBuildName(event.target.value)}
-            />
-            <button
-              className="btn-finish-build"
-              type="submit"
-              disabled={saving || selectedEntries.length === 0 || !socketMatch || !ramMatch}
-            >
-              {saving ? 'Guardando...' : 'Guardar armado en mi cuenta'}
-            </button>
-          </form>
-          {!user && (
-            <p className="builder-login-hint">
-              Necesitas <button type="button" onClick={onRequestAuth}>iniciar sesión</button> para guardar tus armados.
-            </p>
-          )}
-          {saveError && <p className="build-feedback error" role="alert">{saveError}</p>}
-          {saveMessage && <p className="build-feedback success" role="status">{saveMessage}</p>}
-
-          {user && (
-            <section className="saved-builds-section">
-              <button
-                type="button"
-                className="saved-builds-toggle"
-                onClick={() => setShowSavedBuilds((visible) => !visible)}
-              >
-                {showSavedBuilds ? 'Ocultar mis armados' : `Ver mis armados guardados (${visibleSavedBuilds.length})`}
-              </button>
-              {showSavedBuilds && (
-                <div className="saved-builds-list">
-                  {visibleSavedBuildsError && <p className="build-feedback error" role="alert">{visibleSavedBuildsError}</p>}
-                  {!visibleSavedBuildsError && visibleSavedBuilds.length === 0 && (
-                    <p className="empty-summary">Todavía no tienes armados guardados.</p>
-                  )}
-                  {visibleSavedBuilds.map((build) => (
-                    <article key={build.id} className="saved-build-card">
-                      <div className="saved-build-heading">
-                        <strong>{build.name}</strong>
-                        <span>${Number(build.totalPrice).toFixed(2)} USD</span>
-                      </div>
-                      <time dateTime={build.createdAt}>
-                        {new Date(build.createdAt).toLocaleDateString('es')}
-                      </time>
-                      <ul>
-                        {build.items.map(({ id, product, quantity }) => (
-                          <li key={id}>
-                            {product.category.name}: {product.name}
-                            {quantity > 1 ? ` × ${quantity}` : ''}
-                          </li>
-                        ))}
-                      </ul>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
-        </aside>
+        <BuilderCategories
+          categories={safeCategories}
+          selectedParts={selectedParts}
+          selectedCpu={selectedCpu}
+          selectedMotherboard={selectedMotherboard}
+          selectedPlatform={selectedPlatform}
+          platformSockets={platformSockets}
+          onSelectPart={handleSelectPart}
+          onRemovePart={handleRemovePart}
+          onQuantityChange={handleQuantityChange}
+        />
+        <BuilderSummary
+          entries={selectedEntries}
+          totalPrice={totalPrice}
+          user={user}
+          onRequestAuth={onRequestAuth}
+          buildName={buildName}
+          onBuildNameChange={setBuildName}
+          onSubmit={handleSaveBuild}
+          saving={saving}
+          socketMatch={socketMatch}
+          ramMatch={ramMatch}
+          saveError={saveError}
+          saveMessage={saveMessage}
+          savedBuilds={visibleSavedBuilds}
+          selectedPlatform={selectedPlatform}
+          showSavedBuilds={showSavedBuilds}
+          onToggleSavedBuilds={() => setShowSavedBuilds((visible) => !visible)}
+          savedBuildsError={visibleSavedBuildsError}
+        />
       </div>
         </>
       )}

@@ -11,14 +11,6 @@ const catalog = [
   {
     name: 'Procesadores (CPU)',
     products: [
-      ['Intel Core i5-2500K', 'Intel Core de segunda generación.', 35, 'LGA1155'],
-      ['Intel Core i7-2700K', 'Intel Core de segunda generación.', 45, 'LGA1155'],
-      ['Intel Core i5-3570K', 'Intel Core de tercera generación.', 40, 'LGA1155'],
-      ['Intel Core i7-3770K', 'Intel Core de tercera generación.', 55, 'LGA1155'],
-      ['Intel Core i5-4460', 'Intel Core de cuarta generación.', 45, 'LGA1150'],
-      ['Intel Core i7-4790K', 'Intel Core de cuarta generación.', 65, 'LGA1150'],
-      ['Intel Core i5-4690K', 'Intel Core de cuarta generación.', 50, 'LGA1150'],
-      ['Intel Core i7-5775C', 'Intel Core de quinta generación.', 70, 'LGA1150'],
       ['Intel Core i5-6400', 'Intel Core de sexta generación.', 45, 'LGA1151'],
       ['Intel Core i7-6700K', 'Intel Core de sexta generación.', 65, 'LGA1151'],
       ['Intel Core i5-7400', 'Intel Core de séptima generación.', 50, 'LGA1151'],
@@ -47,8 +39,6 @@ const catalog = [
       ['Intel Core Ultra 5 245K', 'Intel Core Ultra de escritorio, serie 2.', 300, 'LGA1851'],
       ['Intel Core Ultra 7 265K', 'Intel Core Ultra de escritorio, serie 2.', 400, 'LGA1851'],
       ['Intel Core Ultra 9 285K', 'Intel Core Ultra de escritorio, serie 2.', 550, 'LGA1851'],
-      ['AMD FX-6300', 'Procesador AMD FX para plataforma AM3+.', 30, 'AM3+'],
-      ['AMD FX-8350', 'Procesador AMD FX para plataforma AM3+.', 45, 'AM3+'],
       ['AMD Ryzen 3 1200', 'Ryzen de primera generación.', 35, 'AM4'],
       ['AMD Ryzen 5 1600', 'Ryzen de primera generación.', 50, 'AM4'],
       ['AMD Ryzen 7 1800X', 'Ryzen de primera generación.', 75, 'AM4'],
@@ -80,11 +70,6 @@ const catalog = [
   {
     name: 'Placas Madre (Motherboard)',
     products: [
-      ['ASUS P8H61-M', 'Placa Intel H61 para procesadores LGA1155.', 45, 'LGA1155', 'DDR3'],
-      ['Gigabyte GA-B75M-D3H', 'Placa Intel B75 para procesadores LGA1155.', 55, 'LGA1155', 'DDR3'],
-      ['ASUS H81M-A', 'Placa Intel H81 para procesadores LGA1150.', 50, 'LGA1150', 'DDR3'],
-      ['Gigabyte GA-Z97X-UD3H', 'Placa Intel Z97 para procesadores LGA1150.', 90, 'LGA1150', 'DDR3'],
-      ['ASUS Z97-A', 'Placa Intel Z97 para procesadores LGA1150.', 85, 'LGA1150', 'DDR3'],
       ['ASUS Z170-A', 'Placa Intel Z170 para procesadores LGA1151.', 90, 'LGA1151', 'DDR4'],
       ['MSI B250M PRO-VD', 'Placa Intel B250 para procesadores LGA1151.', 65, 'LGA1151', 'DDR4'],
       ['ASUS PRIME Z370-A', 'Placa Intel Z370 para procesadores LGA1151.', 110, 'LGA1151', 'DDR4'],
@@ -96,8 +81,6 @@ const catalog = [
       ['Gigabyte Z790 AORUS ELITE AX DDR5', 'Placa Intel Z790 para LGA1700 y DDR5.', 260, 'LGA1700', 'DDR5'],
       ['ASUS TUF GAMING B760-PLUS WIFI DDR4', 'Placa Intel B760 para LGA1700 y DDR4.', 180, 'LGA1700', 'DDR4'],
       ['MSI MAG Z890 TOMAHAWK WIFI', 'Placa Intel Z890 para procesadores LGA1851.', 320, 'LGA1851', 'DDR5'],
-      ['ASUS M5A78L-M LX PLUS', 'Placa AMD AM3+ para procesadores FX.', 50, 'AM3+', 'DDR3'],
-      ['Gigabyte GA-990FXA-UD3', 'Placa AMD 990FX para procesadores AM3+.', 90, 'AM3+', 'DDR3'],
       ['ASUS PRIME B450M-A II', 'Placa AMD B450 para procesadores AM4.', 80, 'AM4', 'DDR4'],
       ['Gigabyte B450M DS3H', 'Placa AMD B450 para procesadores AM4.', 80, 'AM4', 'DDR4'],
       ['MSI MAG B550 TOMAHAWK', 'Placa AMD B550 para procesadores AM4.', 150, 'AM4', 'DDR4'],
@@ -113,9 +96,6 @@ const catalog = [
   {
     name: 'Memorias RAM',
     products: [
-      ['Kingston HyperX Fury 8GB DDR3', 'Módulo DDR3 de 8 GB.', 18, 'DDR3'],
-      ['Crucial 8GB DDR3-1600', 'Módulo DDR3 de 8 GB a 1600 MT/s.', 20, 'DDR3'],
-      ['Kingston 16GB DDR3 Kit', 'Kit DDR3 de 16 GB.', 38, 'DDR3'],
       ['Corsair Vengeance 16GB DDR4', 'Kit DDR4 de 16 GB.', 38, 'DDR4'],
       ['Kingston Fury Beast 16GB DDR4', 'Kit DDR4 de 16 GB.', 40, 'DDR4'],
       ['Corsair Vengeance 32GB DDR4', 'Kit DDR4 de 32 GB.', 65, 'DDR4'],

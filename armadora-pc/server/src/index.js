@@ -213,6 +213,10 @@ app.post('/api/builds', async (req, res) => {
   if (!userId) return authError(res, 401, 'Inicia sesión para guardar tu armado.');
 
   const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const requestedPlatform = req.body?.platform;
+  if (requestedPlatform !== undefined && !['amd', 'intel'].includes(requestedPlatform)) {
+    return authError(res, 400, 'La plataforma debe ser AMD o Intel.');
+  }
   const items = req.body?.items;
   if (!name || name.length > 80) {
     return authError(res, 400, 'El nombre del armado debe tener entre 1 y 80 caracteres.');
@@ -273,6 +277,18 @@ app.post('/api/builds', async (req, res) => {
     if (cpu && motherboard && cpu.socket && cpu.socket !== motherboard.socket) {
       return authError(res, 400, 'El procesador y la placa madre deben tener el mismo socket.');
     }
+    const inferredPlatform = cpu?.name.toLowerCase().startsWith('intel ')
+      ? 'intel'
+      : cpu?.name.toLowerCase().startsWith('amd ')
+        ? 'amd'
+        : motherboard?.socket?.toLowerCase().startsWith('lga')
+          ? 'intel'
+          : motherboard?.socket?.toLowerCase().startsWith('am')
+            ? 'amd'
+            : null;
+    if (requestedPlatform && inferredPlatform && requestedPlatform !== inferredPlatform) {
+      return authError(res, 400, 'La plataforma seleccionada no coincide con los componentes.');
+    }
     if (motherboard?.ramType) {
       const incompatibleRam = products.some((product) => (
         categoryType(product.category.name) === 'ram'
@@ -291,6 +307,7 @@ app.post('/api/builds', async (req, res) => {
     const build = await prisma.pcBuild.create({
       data: {
         name,
+        platform: requestedPlatform || inferredPlatform,
         totalPrice,
         userId,
         items: {
@@ -320,7 +337,33 @@ app.get('/api/categories', async (req, res) => {
     const categories = await prisma.category.findMany({
       include: { products: true },
     });
-    res.json({ success: true, categories });
+    const withoutDdr3 = (product) => ![
+      product.name,
+      product.description,
+      product.ramType,
+    ].some((value) => typeof value === 'string' && /ddr\s*3/i.test(value));
+    const availableCategories = categories.map((category) => ({
+      ...category,
+      products: category.products.filter(withoutDdr3),
+    }));
+    const supportedSockets = new Set(
+      availableCategories
+        .filter((category) => (
+          category.name.toLowerCase().includes('placa madre')
+          || category.name.toLowerCase().includes('motherboard')
+        ))
+        .flatMap((category) => category.products.map((product) => product.socket))
+        .filter(Boolean),
+    );
+    const filteredCategories = availableCategories.map((category) => (
+      category.name.toLowerCase().includes('procesador')
+        ? {
+          ...category,
+          products: category.products.filter((product) => supportedSockets.has(product.socket)),
+        }
+        : category
+    ));
+    res.json({ success: true, categories: filteredCategories });
   } catch (error) {
     console.error(error);
     res.status(500).json({ success: false, error: error.message });

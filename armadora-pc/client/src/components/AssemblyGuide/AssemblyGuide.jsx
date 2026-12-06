@@ -135,6 +135,19 @@ const stepsData = [
   }
 ];
 
+const getYoutubeEmbedUrl = (videoUrl) => {
+  const youtubeUrl = new URL(videoUrl);
+  const videoId = youtubeUrl.searchParams.get('v');
+  const startSeconds = Number.parseInt(youtubeUrl.searchParams.get('t') || '0', 10);
+  const embedUrl = new URL(`https://www.youtube.com/embed/${videoId}`);
+
+  if (startSeconds > 0) {
+    embedUrl.searchParams.set('start', startSeconds);
+  }
+
+  return embedUrl.toString();
+};
+
 export default function AssemblyGuide() {
   // Paso seleccionado para mostrar la explicación completa.
   const [selectedStep, setSelectedStep] = useState(null);
@@ -149,13 +162,13 @@ export default function AssemblyGuide() {
 
         <div className="step-detail-container">
           <div className="step-detail-header">
-            <span className="step-number">Paso 0{selectedStep.id} de 10</span>
+            <span className="step-number">Paso {String(selectedStep.id).padStart(2, '0')} de 10</span>
             <h2>{selectedStep.title}</h2>
           </div>
 
           <p className="step-description">{selectedStep.description}</p>
 
-          {/* Imagen ilustrativa y enlace al minuto correspondiente del video. */}
+          {/* Imagen ilustrativa y reproductor en el minuto correspondiente del video. */}
           <div className="media-container">
             <div className="media-box">
               <h4>📸 Imagen de referencia</h4>
@@ -165,21 +178,17 @@ export default function AssemblyGuide() {
             <div className="media-box">
               <h4>🎥 Video demostrativo ({selectedStep.timeLabel})</h4>
               <div className="video-card-box">
-                <p>
-                  Este video se abrirá directamente en YouTube en el minuto exacto correspondiente a este paso.
-                </p>
-                <a 
-                  href={selectedStep.videoUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="btn-youtube"
-                >
-                  ▶ Ver video en YouTube ({selectedStep.timeLabel})
-                </a>
+                <iframe
+                  key={selectedStep.id}
+                  src={getYoutubeEmbedUrl(selectedStep.videoUrl)}
+                  title={`Video demostrativo: ${selectedStep.title}`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
               </div>
             </div>
           </div>
-
           {/* Consejos y advertencias para completar el paso con seguridad. */}
           <div className="tips-box">
             <h4>💡 Consejos clave y advertencias</h4>
@@ -199,14 +208,14 @@ export default function AssemblyGuide() {
       {/* Presentación de la guía de armado. */}
       <h2>🛠️ Guía Paso a Paso para Armar tu PC</h2>
       <p className="assembly-subtitle">
-        Tutorial secuencial definitivo en 10 etapas lógicas. Haz clic en cualquier paso para ver los detalles, imágenes y enlaces directos al video en sus minutos exactos.
+        Tutorial secuencial definitivo en 10 etapas lógicas. Haz clic en cualquier paso para ver los detalles, imágenes y reproducir el video integrado desde el minuto correspondiente.
       </p>
 
       {/* Tarjetas que permiten abrir el detalle de cada etapa. */}
       <div className="steps-grid">
         {stepsData.map((step) => (
           <div key={step.id} className="step-card" onClick={() => setSelectedStep(step)}>
-            <span className="step-number">Paso {step.id < 10 ? `0${step.id}` : step.id}</span>
+            <span className="step-number">Paso {String(step.id).padStart(2, '0')}</span>
             <h3>{step.title}</h3>
             <p>{step.summary}</p>
             <span className="card-link">Ver paso a paso ({step.timeLabel}) →</span>
