@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import './index.css';
 import App from './App.jsx';
 
+// Punto de entrada del cliente: monta React y comparte la sesión con toda la aplicación.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AuthProvider>

@@ -7,6 +7,7 @@ const { Pool } = require('pg');
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
+// Catálogo inicial de piezas que la aplicación ofrece en el armador.
 const catalog = [
   {
     name: 'Procesadores (CPU)',
@@ -189,6 +190,7 @@ const catalog = [
   },
 ];
 
+// Crea una categoría si falta y agrega o actualiza sus productos sin borrar registros.
 async function seedCategory({ name, products }) {
   const category = await prisma.category.upsert({
     where: { name },
@@ -213,6 +215,7 @@ async function seedCategory({ name, products }) {
   }
 }
 
+// Recorre el catálogo y lo carga en la base de datos.
 async function main() {
   for (const category of catalog) {
     await seedCategory(category);

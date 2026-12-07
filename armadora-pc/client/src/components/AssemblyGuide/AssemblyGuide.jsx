@@ -135,6 +135,7 @@ const stepsData = [
   }
 ];
 
+// Convierte un enlace normal de YouTube en un enlace para reproducirlo dentro de la página.
 const getYoutubeEmbedUrl = (videoUrl) => {
   const youtubeUrl = new URL(videoUrl);
   const videoId = youtubeUrl.searchParams.get('v');
@@ -148,6 +149,7 @@ const getYoutubeEmbedUrl = (videoUrl) => {
   return embedUrl.toString();
 };
 
+// Muestra los pasos para armar una PC y el detalle del paso que el usuario elige.
 export default function AssemblyGuide() {
   // Paso seleccionado para mostrar la explicación completa.
   const [selectedStep, setSelectedStep] = useState(null);

@@ -1,3 +1,4 @@
+// Muestra el costo, permite guardar el armado y presenta los armados anteriores de la plataforma.
 export default function BuilderSummary({
   entries,
   totalPrice,

@@ -1,5 +1,6 @@
 import './Footer.css';
 
+// Muestra el pie de página y el año actual.
 export default function Footer() {
   return (
     <footer className="main-footer">

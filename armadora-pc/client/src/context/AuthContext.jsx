@@ -3,6 +3,7 @@ import AuthContext from './authContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
+// Comparte el usuario y las acciones de sesión con todos los componentes del cliente.
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -41,11 +42,13 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  // Actualiza la sesión local después de que el servidor autentica al usuario.
   function login(authenticatedUser) {
     setUser(authenticatedUser);
     setAuthLoading(false);
   }
 
+  // Pide al servidor cerrar la sesión y quita al usuario del estado local.
   async function logout() {
     try {
       const response = await fetch(`${API_URL}/api/auth/logout`, {

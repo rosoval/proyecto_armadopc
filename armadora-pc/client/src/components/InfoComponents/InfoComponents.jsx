@@ -83,6 +83,7 @@ const detailedData = {
   }
 };
 
+// Presenta tarjetas educativas de componentes y permite abrir su explicación detallada.
 export default function InfoComponents() {
   // Mantiene la tarjeta seleccionada para alternar entre listado y detalle.
   const [selectedComponentKey, setSelectedComponentKey] = useState(null);

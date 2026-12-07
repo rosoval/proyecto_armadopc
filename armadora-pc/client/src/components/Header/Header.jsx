@@ -1,6 +1,7 @@
 import './Header.css';
 import { useAuth } from '../../context/useAuth';
 
+// Muestra el menú de páginas y las acciones disponibles para la cuenta actual.
 export default function Header({ activeTab, setActiveTab, onOpenAuth }) {
   const { user, logout } = useAuth();
 

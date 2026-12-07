@@ -17,6 +17,7 @@ import { useAuth } from '../../context/useAuth';
 import BuilderCategories from './BuilderCategories';
 import BuilderSummary from './BuilderSummary';
 
+// Controla la selección de piezas, compatibilidad y guardado de armados del usuario.
 export default function PcBuilder({ categories = [], onRequestAuth }) {
   // Sesión del usuario y estado local del armador.
   const { user } = useAuth();
@@ -109,6 +110,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
     setSaveMessage('');
   }
 
+  // Actualiza la cantidad de una pieza, respetando los límites permitidos.
   function handleQuantityChange(categoryName, productId, quantity) {
     setSelectedParts((previous) => updateSelectedQuantity(
       previous,

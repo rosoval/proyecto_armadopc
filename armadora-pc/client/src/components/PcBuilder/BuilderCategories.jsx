@@ -1,5 +1,6 @@
 import { getCategoryProducts, getCategoryType } from './pcBuilderFunctions';
 
+// Dibuja las categorías y sus selectores, incluyendo las piezas elegidas y sus cantidades.
 export default function BuilderCategories({
   categories,
   selectedParts,

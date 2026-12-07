@@ -7,6 +7,7 @@ datasource db {
   provider = "postgresql"
 }
 
+// Cuenta de una persona; puede tener varios armados guardados.
 model User {
   id           Int      @id @default(autoincrement())
   name         String
@@ -16,6 +17,7 @@ model User {
   builds       PcBuild[]
 }
 
+// Armado guardado con su precio, plataforma y propietario.
 model PcBuild {
   id         Int        @id @default(autoincrement())
   name       String
@@ -29,6 +31,7 @@ model PcBuild {
   @@index([userId, createdAt])
 }
 
+// Pieza y cantidad que forman parte de un armado guardado.
 model BuildItem {
   id        Int     @id @default(autoincrement())
   quantity  Int     @default(1)

@@ -1,3 +1,4 @@
+// Identifica el tipo de una categoría a partir de su nombre.
 export function getCategoryType(name) {
   const normalized = name.toLowerCase();
   if (normalized.includes('procesador')) return 'cpu';
@@ -7,6 +8,7 @@ export function getCategoryType(name) {
   return 'single';
 }
 
+// Reconoce si el nombre de un procesador corresponde a Intel o AMD.
 export function getCpuBrand(name) {
   const normalized = name.trim().toLowerCase();
   if (normalized.startsWith('intel ')) return 'intel';
@@ -14,6 +16,7 @@ export function getCpuBrand(name) {
   return null;
 }
 
+// Obtiene la plataforma guardada o la deduce de los componentes de armados antiguos.
 export function getSavedBuildPlatform(build) {
   if (build?.platform === 'amd' || build?.platform === 'intel') return build.platform;
 

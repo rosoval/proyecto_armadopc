@@ -3,6 +3,7 @@ import './AuthModal.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
+// Presenta el formulario de registro o inicio de sesión y envía los datos al servidor.
 export default function AuthModal({ onClose, onSuccess }) {
   const [mode, setMode] = useState('register');
   const [name, setName] = useState('');

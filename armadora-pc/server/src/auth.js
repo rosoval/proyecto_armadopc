@@ -13,14 +13,17 @@ const PASSWORD_KEY_LENGTH = 64;
 const BCRYPT_ROUNDS = 12;
 const TOKEN_LIFETIME_SECONDS = 60 * 60 * 24 * 7;
 
+// Prepara la contraseña para que el hash bcrypt también acepte contraseñas largas.
 function preparePassword(password) {
   return createHash('sha256').update(password, 'utf8').digest('hex');
 }
 
+// Guarda una versión protegida de la contraseña, nunca el texto original.
 async function hashPassword(password) {
   return bcrypt.hash(preparePassword(password), BCRYPT_ROUNDS);
 }
 
+// Compara la contraseña ingresada con el hash nuevo o con el formato antiguo.
 async function verifyPassword(password, storedHash) {
   if (typeof password !== 'string' || typeof storedHash !== 'string') {
     return false;
@@ -45,6 +48,7 @@ async function verifyPassword(password, storedHash) {
   return timingSafeEqual(actualKey, expectedKey);
 }
 
+// Reconoce hashes del formato anterior para actualizarlos cuando el usuario inicia sesión.
 function isLegacyPasswordHash(storedHash) {
   if (typeof storedHash !== 'string') return false;
   const [saltHex, keyHex, ...extra] = storedHash.split(':');
@@ -53,6 +57,7 @@ function isLegacyPasswordHash(storedHash) {
     && /^[a-f0-9]{128}$/i.test(keyHex || '');
 }
 
+// Crea un token firmado que identifica al usuario y vence después de siete días.
 function signToken(userId, secret, now = Math.floor(Date.now() / 1000)) {
   const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
   const header = encode({ alg: 'HS256', typ: 'JWT' });
@@ -66,6 +71,7 @@ function signToken(userId, secret, now = Math.floor(Date.now() / 1000)) {
   return `${unsignedToken}.${signature}`;
 }
 
+// Verifica firma y vencimiento; devuelve los datos del token o null si no es válido.
 function verifyToken(token, secret, now = Math.floor(Date.now() / 1000)) {
   try {
     const parts = token.split('.');

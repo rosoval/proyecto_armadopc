@@ -10,6 +10,7 @@ import './App.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
+// Organiza las pantallas principales, carga las categorías y abre el acceso a la cuenta.
 export default function App() {
   const { login, authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState('info');
@@ -18,6 +19,7 @@ export default function App() {
   const [categoriesError, setCategoriesError] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
 
+  // Pide al servidor las categorías de componentes una vez al abrir la aplicación.
   useEffect(() => {
     fetch(`${API_URL}/api/categories`)
       .then(res => {
