@@ -185,3 +185,17 @@ export async function saveBuild(name, platform, entries) {
   }
   return data.build;
 }
+
+/**
+ * Solicita al servidor eliminar un armado de la cuenta actual.
+ */
+export async function deleteBuild(buildId) {
+  const response = await fetch(`${API_URL}/api/builds/${buildId}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+  const data = await response.json();
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || 'No se pudo eliminar el armado.');
+  }
+}

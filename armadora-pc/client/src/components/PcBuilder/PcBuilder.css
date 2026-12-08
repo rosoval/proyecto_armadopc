@@ -371,6 +371,27 @@
   white-space: nowrap;
 }
 
+.saved-build-delete {
+  margin-top: 0.65rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #7f1d1d;
+  border-radius: 7px;
+  background: transparent;
+  color: #fca5a5;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.saved-build-delete:hover:not(:disabled) {
+  background: #35171d;
+}
+
+.saved-build-delete:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .saved-build-card time {
   display: block;
   margin-top: 0.35rem;

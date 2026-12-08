@@ -17,6 +17,9 @@ export default function BuilderSummary({
   showSavedBuilds,
   onToggleSavedBuilds,
   savedBuildsError,
+  deleteError,
+  deletingBuildId,
+  onDeleteBuild,
 }) {
   return (
     <aside className="builder-summary">
@@ -81,6 +84,7 @@ export default function BuilderSummary({
           {showSavedBuilds && (
             <div className="saved-builds-list">
               {savedBuildsError && <p className="build-feedback error" role="alert">{savedBuildsError}</p>}
+              {deleteError && <p className="build-feedback error" role="alert">{deleteError}</p>}
               {!savedBuildsError && savedBuilds.length === 0 && (
                 <p className="empty-summary">Todavía no tienes armados guardados para {selectedPlatform.toUpperCase()}.</p>
               )}
@@ -90,6 +94,14 @@ export default function BuilderSummary({
                     <strong>{build.name}</strong>
                     <span>${Number(build.totalPrice).toFixed(2)} USD</span>
                   </div>
+                  <button
+                    className="saved-build-delete"
+                    type="button"
+                    disabled={deletingBuildId === build.id}
+                    onClick={() => onDeleteBuild(build)}
+                  >
+                    {deletingBuildId === build.id ? 'Eliminando...' : 'Eliminar armado'}
+                  </button>
                   <time dateTime={build.createdAt}>
                     {new Date(build.createdAt).toLocaleDateString('es')}
                   </time>

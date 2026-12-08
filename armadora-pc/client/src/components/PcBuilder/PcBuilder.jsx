@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import './PcBuilder.css';
 import {
   checkCompatibility,
+  deleteBuild,
   fetchSavedBuilds,
   getBuildSummary,
   getCategoryType,
@@ -27,6 +28,8 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
   const [saveError, setSaveError] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+  const [deletingBuildId, setDeletingBuildId] = useState(null);
   const [savedBuilds, setSavedBuilds] = useState([]);
   const [savedBuildsOwnerId, setSavedBuildsOwnerId] = useState(null);
   const [showSavedBuilds, setShowSavedBuilds] = useState(false);
@@ -104,7 +107,7 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
     setSaveError('');
   }
 
-  // Quita una pieza o modifica su cantidad.
+  // Quita del armado actual la pieza indicada por su categoría e identificador.
   function handleRemovePart(categoryName, productId) {
     setSelectedParts((previous) => removeSelectedPart(previous, categoryName, productId));
     setSaveMessage('');
@@ -157,6 +160,27 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
         : error.message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  // Pide confirmación, elimina el armado del servidor y actualiza la lista visible.
+  async function handleDeleteBuild(build) {
+    if (!window.confirm(`¿Seguro que quieres eliminar el armado "${build.name}"? Esta acción no se puede deshacer.`)) {
+      return;
+    }
+
+    setDeleteError('');
+    setDeletingBuildId(build.id);
+    try {
+      await deleteBuild(build.id);
+      setSavedBuilds((previous) => previous.filter((item) => item.id !== build.id));
+    } catch (error) {
+      console.error('Error al eliminar armado:', error);
+      setDeleteError(error instanceof TypeError
+        ? 'No se pudo conectar con el servidor.'
+        : error.message);
+    } finally {
+      setDeletingBuildId(null);
     }
   }
 
@@ -244,6 +268,9 @@ export default function PcBuilder({ categories = [], onRequestAuth }) {
           showSavedBuilds={showSavedBuilds}
           onToggleSavedBuilds={() => setShowSavedBuilds((visible) => !visible)}
           savedBuildsError={visibleSavedBuildsError}
+          deleteError={deleteError}
+          deletingBuildId={deletingBuildId}
+          onDeleteBuild={handleDeleteBuild}
         />
       </div>
         </>

@@ -8,7 +8,7 @@
     "start": "node src/index.js",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node prisma/seed.js",
-    "test": "node --test src/auth.test.js"
+    "test": "node --test src/auth.test.js src/services/services.test.js"
   },
   "keywords": [],
   "author": "",
